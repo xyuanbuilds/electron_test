@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'"
+    />
+    <title>Electron Test App</title>
+    <style>
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+        background: #1e1e2e;
+        color: #cdd6f4;
+      }
+      h1 {
+        color: #89b4fa;
+      }
+      #version,
+      #ping-result {
+        margin: 8px 0;
+        font-size: 1.1em;
+      }
+      button {
+        margin-top: 16px;
+        padding: 10px 24px;
+        font-size: 1em;
+        border: none;
+        border-radius: 6px;
+        background: #89b4fa;
+        color: #1e1e2e;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #74c7ec;
+      }
+      #counter {
+        margin-top: 12px;
+        font-size: 1.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Electron Test App</h1>
+    <p id="version">版本加载中...</p>
+    <p id="ping-result"></p>
+    <button id="counter-btn">点击计数: 0</button>
+    <p id="counter"></p>
+
+    <script src="./renderer.js"></script>
+  </body>
+</html>

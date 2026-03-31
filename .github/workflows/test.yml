@@ -1,0 +1,76 @@
+name: Electron 跨平台测试
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+        # 如需也测试 Linux，取消下面注释
+        # os: [macos-latest, windows-latest, ubuntu-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: 安装依赖
+        run: npm ci
+
+      # Linux 需要虚拟显示器
+      - name: 设置 Linux 虚拟显示器
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+          echo "DISPLAY=:99" >> $GITHUB_ENV
+
+      # ===== Vitest 单元测试（不需要显示器）=====
+      - name: 运行单元测试 (Vitest)
+        run: npm run test:unit
+
+      # ===== Playwright E2E 测试 =====
+      - name: 运行 E2E 测试 (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum npm run test:e2e
+
+      - name: 运行 E2E 测试 (macOS/Windows)
+        if: runner.os != 'Linux'
+        run: npm run test:e2e
+
+      - name: 上传 Playwright 报告
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-${{ matrix.os }}
+          path: playwright-report/
+          retention-days: 14
+
+      - name: 上传覆盖率报告
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-${{ matrix.os }}
+          path: coverage/
+          retention-days: 14
+
+      - name: 上传测试截图
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-screenshots-${{ matrix.os }}
+          path: test-results/
+          retention-days: 7

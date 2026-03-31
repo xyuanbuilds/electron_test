@@ -1,0 +1,12 @@
+node_modules/
+dist/
+out/
+playwright-report/
+test-results/
+coverage/
+*.dmg
+*.exe
+*.AppImage
+*.snap
+.DS_Store
+Thumbs.db
